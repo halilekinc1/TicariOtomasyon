@@ -34,21 +34,36 @@ namespace TicariOtomasyon.Formlar
 
         private void BtnGirisYap_Click(object sender, EventArgs e)
         {
-            SqlCommand komut = new SqlCommand("Select * From TBLADMIN where KullaniciAd=@p1 and sifre=@p2", bgl.baglantı());
-            komut.Parameters.AddWithValue("@p1", TxtKullaniciAd.Text);
-            komut.Parameters.AddWithValue("@p2", TxtSifre.Text);
-            SqlDataReader dr = komut.ExecuteReader();
-            if (dr.Read())
+            string stored;
+            using (var baglanti = bgl.baglantı())
             {
-                Form1 fr = new Form1();
-                fr.Show();
-                this.Hide();
+                using (var komut = new SqlCommand("Select Sifre From TBLADMIN where KullaniciAd=@p1", baglanti))
+                {
+                    komut.Parameters.AddWithValue("@p1", TxtKullaniciAd.Text);
+                    stored = komut.ExecuteScalar() as string;
+                }
+
+                if (stored != null && PasswordHasher.Verify(TxtSifre.Text, stored))
+                {
+                    if (!PasswordHasher.IsHashed(stored))
+                    {
+                        // Upgrade legacy plain-text password; skipped if the column is too narrow (see Database/ script).
+                        try
+                        {
+                            using (var up = new SqlCommand("update TBLADMIN set Sifre=@p2 where KullaniciAd=@p1", baglanti))
+                            {
+                                up.Parameters.AddWithValue("@p1", TxtKullaniciAd.Text);
+                                up.Parameters.AddWithValue("@p2", PasswordHasher.Hash(TxtSifre.Text));
+                                up.ExecuteNonQuery();
+                            }
+                        }
+                        catch (SqlException) { }
+                    }
+                    DialogResult = DialogResult.OK;
+                    return;
+                }
             }
-            else
-            {
-                MessageBox.Show("Hatalı Kullanıcı Adı ya da Şifre", "", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            bgl.baglantı().Close();
+            MessageBox.Show("Hatalı Kullanıcı Adı ya da Şifre", "", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }
