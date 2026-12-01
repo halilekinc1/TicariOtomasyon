@@ -41,7 +41,6 @@ TicariOtomasyon/
 ├── App.config
 └── Properties/
 oku.txt                 Short developer note
-dbticariotomasyon.bak   SQL Server backup file (see Configuration)
 ```
 
 ## Installation
@@ -49,7 +48,7 @@ dbticariotomasyon.bak   SQL Server backup file (see Configuration)
 Requirements: Windows, Visual Studio with the .NET desktop development workload, SQL Server, and a valid DevExpress WinForms 20.1 installation/licence (the project references DevExpress assemblies and will not build without them).
 
 1. Clone the repository.
-2. Create a database named `dbticariotomasyon` on your SQL Server instance. A SQL Server backup (`dbticariotomasyon.bak`) is currently committed to the repository; it can be restored, but see the security note below. No schema script is provided.
+2. Create a database named `dbticariotomasyon` on your SQL Server instance. No schema script or database backup is provided: a backup that was previously committed was removed from the repository because it may contain personal data.
 3. Open `TicariOtomasyon.sln`, restore NuGet packages and build.
 
 ## Configuration
@@ -58,7 +57,7 @@ The connection string is set in `App.config` (and `sqlbaglantisi.cs`) and connec
 
 The mail form needs an SMTP account configured in `Formlar/FrmMail.cs`. Do not commit real credentials.
 
-> **Security note:** `dbticariotomasyon.bak` may contain personal data (for example phone numbers). Do not restore or publish real customer data from it.
+> Database backups (`*.bak`) are git-ignored. Do not publish real customer data.
 
 ## Usage
 
@@ -76,7 +75,7 @@ The project has no automated tests.
 
 - Store hashed passwords instead of plain text.
 - Move the SMTP settings out of source code.
-- Provide a schema script instead of a database backup.
+- Provide a schema script and anonymised sample data.
 - Replace string-built SQL (e.g. in `FrmFaturaUrunDetay` and `FrmStokDetay`) with parameterized queries.
 - Start the application through the login form.
 - Add automated tests.
