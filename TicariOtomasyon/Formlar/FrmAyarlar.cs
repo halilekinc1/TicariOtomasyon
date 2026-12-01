@@ -21,7 +21,7 @@ namespace TicariOtomasyon.Formlar
         void listele()
         {
             DataTable dt = new DataTable();
-            SqlDataAdapter da = new SqlDataAdapter("Select * From TblADMIN", bgl.baglantı());
+            SqlDataAdapter da = new SqlDataAdapter("Select KullaniciAd From TblADMIN", bgl.baglantı());
             da.Fill(dt);
             gridControl1.DataSource = dt;
         }
@@ -34,11 +34,16 @@ namespace TicariOtomasyon.Formlar
 
         private void Btnislem_Click(object sender, EventArgs e)
         {
+            if (TxtSifre.Text == "")
+            {
+                MessageBox.Show("Şifre boş olamaz", "", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             if (Btnislem.Text == "Kaydet")
             {
                 SqlCommand komut = new SqlCommand("insert into TBLADMIN values (@p1,@p2)", bgl.baglantı());
                 komut.Parameters.AddWithValue("@p1", TxtKullaniciAd.Text);
-                komut.Parameters.AddWithValue("@p2", TxtSifre.Text);
+                komut.Parameters.AddWithValue("@p2", PasswordHasher.Hash(TxtSifre.Text));
                 komut.ExecuteNonQuery();
                 bgl.baglantı().Close();
                 MessageBox.Show("Yeni Admin Sisteme Kaydedildi", "", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -46,9 +51,9 @@ namespace TicariOtomasyon.Formlar
             }
             if (Btnislem.Text == "Güncelle")
             {
-                SqlCommand komut1 = new SqlCommand("update tbl_ADMIN set sifre=@p2 where kullaniciad=@p1", bgl.baglantı());
+                SqlCommand komut1 = new SqlCommand("update TBLADMIN set sifre=@p2 where kullaniciad=@p1", bgl.baglantı());
                 komut1.Parameters.AddWithValue("@p1", TxtKullaniciAd.Text);
-                komut1.Parameters.AddWithValue("@p2", TxtSifre.Text);
+                komut1.Parameters.AddWithValue("@p2", PasswordHasher.Hash(TxtSifre.Text));
                 komut1.ExecuteNonQuery();
                 bgl.baglantı().Close();
                 MessageBox.Show("Kayıt Güncellendi", "", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -63,7 +68,7 @@ namespace TicariOtomasyon.Formlar
             if (dr != null)
             {
                 TxtKullaniciAd.Text = dr["KullaniciAd"].ToString();
-                TxtSifre.Text = dr["Sifre"].ToString();
+                TxtSifre.Text = "";
             }
         }
 
