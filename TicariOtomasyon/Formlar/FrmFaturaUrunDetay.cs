@@ -22,7 +22,8 @@ namespace TicariOtomasyon.Formlar
 
         void listele()
         {
-            SqlDataAdapter da = new SqlDataAdapter("select * from TBLFATURADETAY where FATURAID='" + id + "'", bgl.baglantı());
+            SqlDataAdapter da = new SqlDataAdapter("select * from TBLFATURADETAY where FATURAID=@p1", bgl.baglantı());
+            da.SelectCommand.Parameters.AddWithValue("@p1", id);
             DataTable dt = new DataTable();
             da.Fill(dt);
             gridControl1.DataSource = dt;

@@ -23,7 +23,8 @@ namespace TicariOtomasyon.Formlar
         private void FrmStokDetay_Load(object sender, EventArgs e)
         {
             DataTable dt = new DataTable();
-            SqlDataAdapter da = new SqlDataAdapter("Select * From TBLURUNLER where UrunAd='" + ad + "'", bgl.baglantı());
+            SqlDataAdapter da = new SqlDataAdapter("Select * From TBLURUNLER where UrunAd=@p1", bgl.baglantı());
+            da.SelectCommand.Parameters.AddWithValue("@p1", ad);
             da.Fill(dt);
             gridControl1.DataSource = dt;
         }
